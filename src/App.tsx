@@ -10,21 +10,34 @@ import { FullDirectChatModal } from './components/FullDirectChatModal';
 import { PrivateJoinRequestModal } from './components/PrivateJoinRequestModal';
 import { BottomHotbar } from './components/BottomHotbar';
 import { CineAIAssistantModal } from './components/CineAIAssistantModal';
+import { CineQuizOnboardingModal } from './components/CineQuizOnboardingModal';
 import { User, WatchRoom, ChatMessage, WSMessage, MediaType, Friend, DirectMessage, FloatingReaction } from './types';
 import { Film, Play, Users, PlusCircle, Lock, ShieldAlert, CheckCircle2, Sparkles, Tv, Flame, MessageSquare } from 'lucide-react';
 
 export default function App() {
   // Navigation & Active Tab
   const [activeTab, setActiveTab] = useState<'home' | 'rooms' | 'friends' | 'profile'>('home');
-  // Current Authenticated User (Defaults to Carlos Anfitrião with 7-digit code)
-  const [currentUser, setCurrentUser] = useState<User | null>({
-    id: 'user-host-1',
-    userCode: '7492015',
-    name: 'Carlos Anfitrião',
-    email: 'carlos@cineparty.com',
-    avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&q=80',
-    bio: 'Cinéfilo apaixonado por ficção científica e diretores clássicos.',
-    role: 'moderator'
+  
+  // Onboarding Quiz state (Triggers before entering app)
+  const [hasCompletedQuiz, setHasCompletedQuiz] = useState<boolean>(() => {
+    return localStorage.getItem('cineparty_quiz_done') === 'true';
+  });
+
+  // Current Authenticated User (Saved from quiz or loaded)
+  const [currentUser, setCurrentUser] = useState<User | null>(() => {
+    const saved = localStorage.getItem('cineparty_user');
+    if (saved) {
+      try { return JSON.parse(saved); } catch (e) {}
+    }
+    return {
+      id: 'user-host-1',
+      userCode: '7492015',
+      name: 'Carlos Anfitrião',
+      email: 'carlos@cineparty.com',
+      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&q=80',
+      bio: 'Cinéfilo apaixonado por ficção científica e diretores clássicos.',
+      role: 'moderator'
+    };
   });
 
   // Navigation & Modals State
@@ -662,6 +675,16 @@ export default function App() {
           } else {
             setIsCreateRoomOpen(true);
           }
+        }}
+      />
+
+      <CineQuizOnboardingModal
+        isOpen={!hasCompletedQuiz}
+        onComplete={(newUser) => {
+          setCurrentUser(newUser);
+          setHasCompletedQuiz(true);
+          localStorage.setItem('cineparty_quiz_done', 'true');
+          localStorage.setItem('cineparty_user', JSON.stringify(newUser));
         }}
       />
 
