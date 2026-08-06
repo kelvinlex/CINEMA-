@@ -1,0 +1,6 @@
+{
+  "name": "CineParty - Watch Party",
+  "description": "Aplicativo de Watch Party em grupo com visualização de vídeos, chat em tempo real, sincronização via WebSockets, controle de cargos e votação de pausa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
