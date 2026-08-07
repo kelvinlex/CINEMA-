@@ -5,6 +5,7 @@ import { User, Friend } from '../types';
 interface BottomHotbarProps {
   currentUser: User | null;
   friends: Friend[];
+  pendingRequestsCount?: number;
   activeTab: 'home' | 'friends' | 'profile';
   onNavigateHome: () => void;
   onOpenFriends: () => void;
@@ -15,6 +16,7 @@ interface BottomHotbarProps {
 export const BottomHotbar: React.FC<BottomHotbarProps> = ({
   currentUser,
   friends,
+  pendingRequestsCount = 0,
   activeTab,
   onNavigateHome,
   onOpenFriends,
@@ -57,11 +59,13 @@ export const BottomHotbar: React.FC<BottomHotbarProps> = ({
             activeTab === 'friends' ? 'bg-red-950/80 border border-red-800/80 text-red-400 shadow-lg shadow-red-950/80' : 'bg-transparent'
           }`}>
             <Users className="w-5 h-5" />
-            {onlineFriendsCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 text-black font-extrabold text-[9px] rounded-full flex items-center justify-center shadow-sm">
-                {onlineFriendsCount}
+            {pendingRequestsCount > 0 ? (
+              <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-600 text-white rounded-full text-[9px] font-black flex items-center justify-center animate-bounce shadow-md">
+                {pendingRequestsCount}
               </span>
-            )}
+            ) : onlineFriendsCount > 0 ? (
+              <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-[#0B0B0E]" />
+            ) : null}
           </div>
           <span className="text-xs tracking-tight">Amigos</span>
         </button>

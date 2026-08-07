@@ -13,7 +13,7 @@ import { CineAIAssistantModal } from './components/CineAIAssistantModal';
 import { CineQuizOnboardingModal } from './components/CineQuizOnboardingModal';
 import { CineCutsceneIntro } from './components/CineCutsceneIntro';
 import { Language, translations } from './i18n';
-import { User, WatchRoom, ChatMessage, WSMessage, MediaType, Friend, DirectMessage, FloatingReaction } from './types';
+import { User, WatchRoom, ChatMessage, WSMessage, MediaType, Friend, DirectMessage, FloatingReaction, FriendRequest } from './types';
 import { Film, Play, Users, PlusCircle, Lock, ShieldAlert, CheckCircle2, Tv, Flame, MessageSquare } from 'lucide-react';
 
 export default function App() {
@@ -132,6 +132,45 @@ export default function App() {
     }
   ]);
   const [directMessages, setDirectMessages] = useState<DirectMessage[]>([]);
+  const [friendRequests, setFriendRequests] = useState<FriendRequest[]>([]);
+
+  const handleAcceptFriendRequest = (req: FriendRequest) => {
+    const newFriend: Friend = {
+      id: req.senderId,
+      userCode: req.senderCode,
+      name: req.senderName,
+      avatar: req.senderAvatar,
+      isOnline: true,
+      addedAt: Date.now()
+    };
+    setFriends((prev) => [newFriend, ...prev.filter(f => f.id !== newFriend.id)]);
+    setFriendRequests((prev) => prev.filter(r => r.id !== req.id));
+  };
+
+  const handleDeclineFriendRequest = (requestId: string) => {
+    setFriendRequests((prev) => prev.filter(r => r.id !== requestId));
+  };
+
+  const handleSendFriendRequest = (targetUserCodeOrId: string) => {
+    if (!currentUser) return;
+    const req: FriendRequest = {
+      id: `freq-${Date.now()}`,
+      senderId: currentUser.id,
+      senderCode: currentUser.userCode || '7492015',
+      senderName: currentUser.name,
+      senderAvatar: currentUser.avatar,
+      timestamp: Date.now()
+    };
+
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(
+        JSON.stringify({
+          type: 'SEND_FRIEND_REQUEST',
+          payload: { targetUserCodeOrId, request: req }
+        })
+      );
+    }
+  };
 
   // Private Room Join Requests State
   const [privateJoinRequest, setPrivateJoinRequest] = useState<{
@@ -502,6 +541,7 @@ export default function App() {
           setCurrentRoom(null);
         }}
         onOpenCineAI={() => setIsCineAIOpen(true)}
+        pendingRequestsCount={friendRequests.length}
       />
 
       {/* MAIN VIEW AREA */}
@@ -742,10 +782,14 @@ export default function App() {
           onClose={() => setIsFriendsOpen(false)}
           currentUser={currentUser}
           friends={friends}
+          friendRequests={friendRequests}
           directMessages={directMessages}
           activeRoomId={activeRoomId}
           activeRoomTitle={currentRoom?.title}
           onAddFriend={handleAddFriend}
+          onSendFriendRequest={handleSendFriendRequest}
+          onAcceptFriendRequest={handleAcceptFriendRequest}
+          onDeclineFriendRequest={handleDeclineFriendRequest}
           onSendDirectMessage={handleSendDirectMessage}
           onJoinRoom={(rId) => setActiveRoomId(rId)}
           onOpenFullChat={(friend) => {
@@ -808,6 +852,7 @@ export default function App() {
       <BottomHotbar
         currentUser={currentUser}
         friends={friends}
+        pendingRequestsCount={friendRequests.length}
         activeTab={
           isProfileOpen
             ? 'profile'

@@ -24,6 +24,15 @@ export interface Friend {
   addedAt: number;
 }
 
+export interface FriendRequest {
+  id: string;
+  senderId: string;
+  senderCode: string;
+  senderName: string;
+  senderAvatar: string;
+  timestamp: number;
+}
+
 export interface DirectMessage {
   id: string;
   senderId: string;
@@ -143,6 +152,9 @@ export type WSMessageType =
   | 'JOIN_REQUEST_RESULT'
   | 'SEND_DIRECT_MESSAGE'
   | 'DIRECT_MESSAGE'
+  | 'SEND_FRIEND_REQUEST'
+  | 'FRIEND_REQUEST_RECEIVED'
+  | 'RESPOND_FRIEND_REQUEST'
   | 'ERROR';
 
 export interface WSMessage {

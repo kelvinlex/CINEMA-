@@ -13,6 +13,7 @@ interface HeaderProps {
   activeRoomTitle?: string;
   onLeaveRoom?: () => void;
   onOpenCineAI?: () => void;
+  pendingRequestsCount?: number;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -24,7 +25,8 @@ export const Header: React.FC<HeaderProps> = ({
   onLogout,
   activeRoomTitle,
   onLeaveRoom,
-  onOpenCineAI
+  onOpenCineAI,
+  pendingRequestsCount
 }) => {
   // Ultra-minimal header inside the Watch Room with clear exit action
   if (activeRoomTitle && onLeaveRoom) {
@@ -104,11 +106,16 @@ export const Header: React.FC<HeaderProps> = ({
               {/* Amigos Button */}
               <button
                 onClick={onOpenFriends}
-                className="flex items-center space-x-1.5 text-xs font-extrabold bg-neutral-900 hover:bg-neutral-800 text-red-300 hover:text-red-200 px-3.5 py-2 rounded-xl border border-neutral-800 hover:border-red-900/60 transition-all shadow-sm active:scale-95"
-                title="Lista de Amigos e Bate-Papo Privado"
+                className="relative flex items-center space-x-1.5 text-xs font-extrabold bg-neutral-900 hover:bg-neutral-800 text-red-300 hover:text-red-200 px-3.5 py-2 rounded-xl border border-neutral-800 hover:border-red-900/60 transition-all shadow-sm active:scale-95"
+                title="Lista de Amigos e Solicitações Pendentes"
               >
                 <Users className="w-4 h-4 text-red-500 shrink-0" />
                 <span>Amigos</span>
+                {pendingRequestsCount && pendingRequestsCount > 0 ? (
+                  <span className="ml-1 px-1.5 py-0.5 text-[10px] font-black bg-red-600 text-white rounded-full animate-bounce shadow-md">
+                    {pendingRequestsCount}
+                  </span>
+                ) : null}
               </button>
 
               {/* Criar Sala Button */}

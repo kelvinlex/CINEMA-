@@ -482,6 +482,22 @@ wss.on('connection', (ws: WebSocket) => {
         return;
       }
 
+      // Handle Send Friend Request
+      if (type === 'SEND_FRIEND_REQUEST') {
+        const { targetUserCodeOrId, request } = payload;
+        for (const [otherWs, otherClient] of clients.entries()) {
+          if (otherClient.userId === targetUserCodeOrId || otherClient.user?.userCode === targetUserCodeOrId) {
+            if (otherWs.readyState === WebSocket.OPEN) {
+              otherWs.send(JSON.stringify({
+                type: 'FRIEND_REQUEST_RECEIVED',
+                payload: request
+              }));
+            }
+          }
+        }
+        return;
+      }
+
       // Handle Chat Reaction
       if (type === 'CHAT_REACTION') {
         const { messageId, emoji } = payload;

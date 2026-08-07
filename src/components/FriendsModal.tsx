@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, Search, MessageSquare, Film, Users, UserCheck, ChevronLeft, UserPlus, Sparkles } from 'lucide-react';
-import { User, Friend, DirectMessage } from '../types';
+import { User, Friend, DirectMessage, FriendRequest } from '../types';
 import { UserProfilePreviewModal } from './UserProfilePreviewModal';
 
 interface FriendsModalProps {
@@ -8,10 +8,14 @@ interface FriendsModalProps {
   onClose: () => void;
   currentUser: User;
   friends: Friend[];
+  friendRequests?: FriendRequest[];
   directMessages: DirectMessage[];
   activeRoomId: string | null;
   activeRoomTitle?: string;
   onAddFriend: (friend: Friend) => void;
+  onSendFriendRequest?: (userCodeOrId: string) => void;
+  onAcceptFriendRequest?: (request: FriendRequest) => void;
+  onDeclineFriendRequest?: (requestId: string) => void;
   onSendDirectMessage: (receiverId: string, text?: string, roomInvite?: { roomId: string; roomTitle: string }) => void;
   onJoinRoom: (roomId: string) => void;
   onOpenFullChat: (friend: Friend) => void;
@@ -31,10 +35,14 @@ export const FriendsModal: React.FC<FriendsModalProps> = ({
   onClose,
   currentUser,
   friends,
+  friendRequests = [],
   directMessages,
   activeRoomId,
   activeRoomTitle,
   onAddFriend,
+  onSendFriendRequest,
+  onAcceptFriendRequest,
+  onDeclineFriendRequest,
   onSendDirectMessage,
   onJoinRoom,
   onOpenFullChat
@@ -105,8 +113,61 @@ export const FriendsModal: React.FC<FriendsModalProps> = ({
         </header>
 
         {/* Main Fullscreen Body Container */}
-        <div className="flex-1 max-w-4xl w-full mx-auto flex flex-col p-4 sm:p-6 overflow-hidden space-y-4">
+        <div className="flex-1 max-w-4xl w-full mx-auto flex flex-col p-4 sm:p-6 overflow-y-auto space-y-4">
           
+          {/* Pending Friend Requests Section */}
+          {friendRequests && friendRequests.length > 0 && (
+            <div className="bg-purple-950/80 border border-purple-700/80 rounded-2xl p-4 space-y-3 shadow-xl animate-fade-in">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-extrabold text-purple-200 uppercase tracking-wider flex items-center gap-2">
+                  <UserPlus className="w-4 h-4 text-purple-400" />
+                  <span>Solicitações de Amizade Pendentes ({friendRequests.length})</span>
+                </h4>
+                <span className="w-2.5 h-2.5 rounded-full bg-purple-400 animate-ping" />
+              </div>
+
+              <div className="space-y-2">
+                {friendRequests.map((req) => (
+                  <div
+                    key={req.id}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between bg-neutral-900 border border-purple-800/60 p-3 rounded-xl gap-3 text-xs shadow-md"
+                  >
+                    <div className="flex items-center space-x-3">
+                      <img
+                        src={req.senderAvatar}
+                        alt={req.senderName}
+                        className="w-10 h-10 rounded-full object-cover border-2 border-purple-500 shadow-md"
+                      />
+                      <div>
+                        <span className="font-bold text-white block text-xs sm:text-sm">{req.senderName}</span>
+                        <span className="text-[11px] text-purple-300">
+                          Quer te adicionar como amigo (Código: <span className="font-mono font-bold text-white">{req.senderCode}</span>)
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center space-x-2 shrink-0 self-end sm:self-auto">
+                      <button
+                        onClick={() => onAcceptFriendRequest && onAcceptFriendRequest(req)}
+                        className="px-3.5 py-2 bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold rounded-xl shadow-md flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+                      >
+                        <UserCheck className="w-4 h-4" />
+                        <span>Aceitar Pedido</span>
+                      </button>
+
+                      <button
+                        onClick={() => onDeclineFriendRequest && onDeclineFriendRequest(req.id)}
+                        className="px-3 py-2 bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-white text-xs font-bold rounded-xl transition-all cursor-pointer"
+                      >
+                        Recusar
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Top Search & Add Bar */}
           <div className="space-y-1">
             <label className="block text-xs font-extrabold text-neutral-300 uppercase tracking-wider">
