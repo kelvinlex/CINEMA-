@@ -70,14 +70,16 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Clean Logo & Brand */}
         <div className="flex items-center space-x-3 cursor-pointer" onClick={() => onLeaveRoom && onLeaveRoom()}>
           <div className="relative group">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-red-950 via-red-800 to-red-600 flex items-center justify-center shadow-lg shadow-red-950/80 border border-red-700/50 group-hover:scale-105 transition-all">
-              <Film className="w-5 h-5 text-white" />
-            </div>
-            <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-[#0B0B0E] animate-pulse" />
+            <img
+              src="/logo.jpeg"
+              alt="MovieMates Logo"
+              className="w-10 h-10 rounded-2xl object-cover border border-purple-500/50 shadow-lg shadow-purple-950/80 group-hover:scale-105 transition-all"
+            />
+            <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 bg-purple-500 rounded-full border-2 border-[#0B0B0E] animate-pulse" />
           </div>
           <div>
-            <h1 className="font-black text-xl tracking-tight bg-gradient-to-r from-white via-neutral-100 to-red-400 bg-clip-text text-transparent">
-              CineParty
+            <h1 className="font-black text-xl tracking-tight bg-gradient-to-r from-white via-purple-100 to-cyan-400 bg-clip-text text-transparent">
+              MovieMates
             </h1>
           </div>
         </div>

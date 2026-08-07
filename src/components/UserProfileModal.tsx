@@ -1,5 +1,4 @@
-import React, { useState } from 'react';
-import { X, Camera, Save, User as UserIcon, Check, ChevronLeft, ShieldCheck, Sparkles, Copy, KeyRound, Award, Upload } from 'lucide-react';
+import { Palette, X, Camera, Save, User as UserIcon, Check, ChevronLeft, ShieldCheck, Sparkles, Copy, KeyRound, Award, Upload } from 'lucide-react';
 import { User } from '../types';
 
 interface UserProfileModalProps {
@@ -7,6 +6,8 @@ interface UserProfileModalProps {
   onClose: () => void;
   user: User;
   onSaveProfile: (updatedUser: User) => void;
+  currentTheme?: string;
+  onChangeTheme?: (theme: string) => void;
 }
 
 export const UserProfileModal: React.FC<UserProfileModalProps> = ({
@@ -181,6 +182,46 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
               />
             </div>
           </div>
+
+          {/* Color Palettes Selection Card */}
+          {onChangeTheme && (
+            <div className="bg-[#121217] border border-neutral-800/90 rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
+              <div className="flex items-center justify-between border-b border-neutral-800/80 pb-2">
+                <h3 className="text-xs sm:text-sm font-extrabold text-white uppercase tracking-wider flex items-center gap-2">
+                  <Palette className="w-4 h-4 text-purple-400" />
+                  <span>Paleta de Cores do App</span>
+                </h3>
+                <span className="text-[11px] text-neutral-400">Personalize o visual do MovieMates</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {[
+                  { id: 'cyber-purple', name: '💜 Cyber Neon', desc: 'Roxo Pipoca & Ciano Elétrico', color: 'from-purple-600 to-cyan-500' },
+                  { id: 'crimson-red', name: '🔴 Crimson Cinema', desc: 'Vermelho Velvet & Ouro', color: 'from-red-600 to-amber-500' },
+                  { id: 'electric-cyan', name: '🌐 Electric Sci-Fi', desc: 'Ciano Futurista & Azul Indigo', color: 'from-cyan-500 to-indigo-600' },
+                  { id: 'luxury-amber', name: '👑 Luxury Amber', desc: 'Amarelo Ouro & Bronze', color: 'from-amber-500 to-rose-600' },
+                  { id: 'emerald-green', name: '🌿 Emerald Midnight', desc: 'Verde Esmeralda & Menta', color: 'from-emerald-500 to-teal-400' }
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => onChangeTheme(t.id)}
+                    className={`p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all ${
+                      (currentTheme || 'cyber-purple') === t.id
+                        ? 'bg-neutral-900 border-purple-500 ring-2 ring-purple-500/50 shadow-lg'
+                        : 'bg-neutral-900/60 border-neutral-800 hover:border-neutral-700 opacity-80 hover:opacity-100'
+                    }`}
+                  >
+                    <div>
+                      <h4 className="text-xs font-bold text-white flex items-center gap-1.5">{t.name}</h4>
+                      <p className="text-[10px] text-neutral-400 mt-0.5">{t.desc}</p>
+                    </div>
+                    <div className={`w-6 h-6 rounded-full bg-gradient-to-tr ${t.color} shadow-md shrink-0`} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Action Footer Buttons */}
           <div className="flex items-center justify-end space-x-3 pt-2">

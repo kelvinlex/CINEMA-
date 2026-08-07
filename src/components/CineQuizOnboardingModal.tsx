@@ -193,12 +193,14 @@ export const CineQuizOnboardingModal: React.FC<CineQuizOnboardingModalProps> = (
           <div>
             {/* Header & Progress Bar */}
             <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center space-x-2">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-red-600 flex items-center justify-center shadow-lg shadow-purple-950/60">
-                  <Popcorn className="w-5 h-5 text-white animate-bounce" />
-                </div>
+              <div className="flex items-center space-x-2.5">
+                <img
+                  src="/logo.jpeg"
+                  alt="MovieMates Logo"
+                  className="w-10 h-10 rounded-2xl object-cover border border-purple-500/50 shadow-lg shadow-purple-950/80"
+                />
                 <div>
-                  <h3 className="text-sm font-extrabold text-white">Quiz CineParty 🎬</h3>
+                  <h3 className="text-sm font-extrabold text-white">Quiz MovieMates 🎬</h3>
                   <p className="text-[11px] text-purple-300">Descubra seu perfil cinemático</p>
                 </div>
               </div>

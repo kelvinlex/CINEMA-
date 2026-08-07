@@ -18,6 +18,16 @@ export default function App() {
   // Navigation & Active Tab
   const [activeTab, setActiveTab] = useState<'home' | 'rooms' | 'friends' | 'profile'>('home');
   
+  // Active Color Theme (5 palettes: cyber-purple, crimson-red, electric-cyan, luxury-amber, emerald-green)
+  const [theme, setTheme] = useState<string>(() => {
+    return localStorage.getItem('moviemates_theme') || 'cyber-purple';
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('moviemates_theme', theme);
+  }, [theme]);
+
   // Onboarding Quiz state (Triggers before entering app)
   const [hasCompletedQuiz, setHasCompletedQuiz] = useState<boolean>(() => {
     return localStorage.getItem('cineparty_quiz_done') === 'true';
@@ -619,6 +629,8 @@ export default function App() {
           onClose={() => setIsProfileOpen(false)}
           user={currentUser}
           onSaveProfile={(u) => setCurrentUser(u)}
+          currentTheme={theme}
+          onChangeTheme={(t) => setTheme(t)}
         />
       )}
 

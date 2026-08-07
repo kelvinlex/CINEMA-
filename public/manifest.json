@@ -1,0 +1,17 @@
+{
+  "short_name": "MovieMates",
+  "name": "MovieMates - Watch Party de Filmes",
+  "icons": [
+    {
+      "src": "/logo.jpeg",
+      "type": "image/jpeg",
+      "sizes": "512x512",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#0B0C10",
+  "theme_color": "#0B0C10",
+  "display": "standalone",
+  "orientation": "portrait"
+}
