@@ -1,3 +1,4 @@
+import React, { useState } from 'react';
 import { Palette, X, Camera, Save, User as UserIcon, Check, ChevronLeft, ShieldCheck, Sparkles, Copy, KeyRound, Award, Upload } from 'lucide-react';
 import { User } from '../types';
 

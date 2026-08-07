@@ -1,3 +1,4 @@
+import React from 'react';
 import { Sparkles, Film, User as UserIcon, LogOut, PlusCircle, Users, ArrowLeft } from 'lucide-react';
 import { User } from '../types';
 
