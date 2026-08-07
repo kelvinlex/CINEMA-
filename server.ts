@@ -897,24 +897,30 @@ wss.on('connection', (ws: WebSocket) => {
 // Vite & Static file handling
 async function startApp() {
   const distPath = path.join(process.cwd(), 'dist');
-  const hasDist = fs.existsSync(distPath) && fs.existsSync(path.join(distPath, 'index.html'));
+  let indexPath = path.join(distPath, 'index.html');
 
-  if (process.env.NODE_ENV !== 'production' && !hasDist) {
+  if (!fs.existsSync(indexPath)) {
+    console.log('🔄 dist/index.html não encontrado no Render. Compilando o frontend Vite automaticamente...');
+    try {
+      const { execSync } = await import('child_process');
+      execSync('npx vite build', { stdio: 'inherit' });
+    } catch (e) {
+      console.error('Build error:', e);
+    }
+  }
+
+  if (fs.existsSync(indexPath)) {
+    app.use(express.static(distPath));
+    app.get('*', (req, res) => {
+      res.sendFile(indexPath);
+    });
+  } else {
+    // Fallback Vite dev middleware if build is unavailable
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa'
     });
     app.use(vite.middlewares);
-  } else {
-    app.use(express.static(distPath));
-    app.get('*', (req, res) => {
-      const indexPath = path.join(distPath, 'index.html');
-      if (fs.existsSync(indexPath)) {
-        res.sendFile(indexPath);
-      } else {
-        res.send('MovieMates Server is Live!');
-      }
-    });
   }
 
   server.listen(PORT, '0.0.0.0', () => {
