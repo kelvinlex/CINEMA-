@@ -14,7 +14,7 @@ import { CineQuizOnboardingModal } from './components/CineQuizOnboardingModal';
 import { CineCutsceneIntro } from './components/CineCutsceneIntro';
 import { Language, translations } from './i18n';
 import { User, WatchRoom, ChatMessage, WSMessage, MediaType, Friend, DirectMessage, FloatingReaction, FriendRequest } from './types';
-import { Film, Play, Users, PlusCircle, Lock, ShieldAlert, CheckCircle2, Tv, Flame, MessageSquare } from 'lucide-react';
+import { Film, Play, Users, PlusCircle, Lock, ShieldAlert, CheckCircle2, Tv, Flame, MessageSquare, Popcorn } from 'lucide-react';
 
 export default function App() {
   // Navigation & Active Tab
@@ -179,6 +179,11 @@ export default function App() {
     roomTitle: string;
   } | null>(null);
   const [pendingJoinToast, setPendingJoinToast] = useState<string | null>(null);
+  const [roomInviteToast, setRoomInviteToast] = useState<{
+    senderName: string;
+    roomId: string;
+    roomTitle: string;
+  } | null>(null);
 
   // Active Watch Room State
   const [currentRoom, setCurrentRoom] = useState<WatchRoom | null>(null);
@@ -331,6 +336,13 @@ export default function App() {
             }
           } else if (type === 'DIRECT_MESSAGE') {
             setDirectMessages((prev) => [...prev, payload]);
+            if (payload.roomInvite && payload.senderId !== currentUser?.id) {
+              setRoomInviteToast({
+                senderName: payload.senderName,
+                roomId: payload.roomInvite.roomId,
+                roomTitle: payload.roomInvite.roomTitle
+              });
+            }
           } else if (type === 'KICK_USER') {
             alert(payload.message || 'Você foi removido da sala.');
             setActiveRoomId(null);
@@ -554,6 +566,29 @@ export default function App() {
         </div>
       )}
 
+      {/* Room Invite Toast Notification */}
+      {roomInviteToast && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-gradient-to-r from-purple-950 via-indigo-900 to-purple-900 border border-purple-500 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center space-x-3 text-xs animate-bounce">
+          <Popcorn className="w-5 h-5 text-purple-300 shrink-0" />
+          <div>
+            <span className="font-bold block text-xs">{roomInviteToast.senderName} te convidou para assistir!</span>
+            <span className="text-[11px] text-purple-200">Sala: "{roomInviteToast.roomTitle}"</span>
+          </div>
+          <button
+            onClick={() => {
+              setActiveRoomId(roomInviteToast.roomId);
+              setRoomInviteToast(null);
+            }}
+            className="px-3.5 py-1.5 bg-purple-600 hover:bg-purple-500 text-white font-black rounded-xl text-xs shadow-md transition-all active:scale-95 cursor-pointer"
+          >
+            Entrar Agora 🍿
+          </button>
+          <button onClick={() => setRoomInviteToast(null)} className="text-neutral-400 hover:text-white p-1">
+            ✕
+          </button>
+        </div>
+      )}
+
       {/* HEADER NAVBAR */}
       <Header
         currentUser={currentUser}
@@ -568,6 +603,10 @@ export default function App() {
         activeRoomId={activeRoomId || undefined}
         activeRoomTitle={currentRoom?.title}
         onLeaveRoom={() => {
+          if (activeRoomId) {
+            sendWS('LEAVE_ROOM', {}, activeRoomId);
+            setRoomsList((prev) => prev.filter(r => r.id !== activeRoomId || r.hostId !== currentUser?.id));
+          }
           setActiveRoomId(null);
           setCurrentRoom(null);
         }}

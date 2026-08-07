@@ -591,6 +591,32 @@ wss.on('connection', (ws: WebSocket) => {
         return;
       }
 
+      // Handle Leave Room
+      if (type === 'LEAVE_ROOM') {
+        const roomToLeave = rooms.get(roomId);
+        if (roomToLeave) {
+          roomToLeave.members = roomToLeave.members.filter(m => m.id !== clientRef.userId);
+          if (roomToLeave.hostId === clientRef.userId || roomToLeave.members.length === 0) {
+            rooms.delete(roomId);
+            chatStore.delete(roomId);
+          }
+          const allRoomsList = Array.from(rooms.values()).map(r => ({
+            ...r,
+            membersCount: r.members.length,
+            thumbnailUrl: getThumbnailForMedia(r.mediaUrl)
+          }));
+          for (const [cWs] of clients.entries()) {
+            if (cWs.readyState === WebSocket.OPEN) {
+              cWs.send(JSON.stringify({
+                type: 'ROOMS_LIST_UPDATED',
+                payload: allRoomsList
+              }));
+            }
+          }
+        }
+        return;
+      }
+
       // Handle Send Direct Message
       if (type === 'SEND_DIRECT_MESSAGE') {
         const { directMessage } = payload;
@@ -915,15 +941,35 @@ wss.on('connection', (ws: WebSocket) => {
       const room = rooms.get(clientRef.roomId);
       if (room) {
         room.members = room.members.filter(m => m.id !== clientRef?.userId);
-        broadcastToRoom(clientRef.roomId, {
-          type: 'USER_LEFT',
-          roomId: clientRef.roomId,
-          payload: {
-            userId: clientRef.userId,
-            userName: clientRef.user.name,
-            members: room.members
+        if (room.hostId === clientRef.userId || room.members.length === 0) {
+          rooms.delete(clientRef.roomId);
+          chatStore.delete(clientRef.roomId);
+          
+          // Broadcast updated room list to all connected devices in real time
+          const allRoomsList = Array.from(rooms.values()).map(r => ({
+            ...r,
+            membersCount: r.members.length,
+            thumbnailUrl: getThumbnailForMedia(r.mediaUrl)
+          }));
+          for (const [cWs] of clients.entries()) {
+            if (cWs.readyState === WebSocket.OPEN) {
+              cWs.send(JSON.stringify({
+                type: 'ROOMS_LIST_UPDATED',
+                payload: allRoomsList
+              }));
+            }
           }
-        });
+        } else {
+          broadcastToRoom(clientRef.roomId, {
+            type: 'USER_LEFT',
+            roomId: clientRef.roomId,
+            payload: {
+              userId: clientRef.userId,
+              userName: clientRef.user.name,
+              members: room.members
+            }
+          });
+        }
       }
     }
   });
