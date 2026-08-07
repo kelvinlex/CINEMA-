@@ -5,7 +5,10 @@ import { defineConfig } from 'vite';
 
 export default defineConfig(() => {
   return {
-    base: './', // CRITICAL for Android Capacitor WebViews to avoid black screen!
+    base: './',
+    build: {
+      target: 'es2015',
+    },
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
