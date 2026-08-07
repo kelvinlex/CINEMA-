@@ -315,6 +315,20 @@ export default function App() {
             if (Array.isArray(payload)) {
               setRoomsList(payload);
             }
+          } else if (type === 'FRIEND_REQUEST_ACCEPTED') {
+            if (payload && payload.responder) {
+              const acceptedUser = payload.responder;
+              const newFriend: Friend = {
+                id: acceptedUser.id,
+                userCode: acceptedUser.userCode || '7492015',
+                name: acceptedUser.name,
+                avatar: acceptedUser.avatar,
+                isOnline: true,
+                addedAt: Date.now()
+              };
+              setFriends((prev) => [newFriend, ...prev.filter(f => f.id !== newFriend.id)]);
+              setPendingJoinToast(`🎉 ${acceptedUser.name} aceitou sua solicitação de amizade!`);
+            }
           } else if (type === 'DIRECT_MESSAGE') {
             setDirectMessages((prev) => [...prev, payload]);
           } else if (type === 'KICK_USER') {

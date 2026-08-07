@@ -563,11 +563,46 @@ wss.on('connection', (ws: WebSocket) => {
       if (type === 'SEND_FRIEND_REQUEST') {
         const { targetUserCodeOrId, request } = payload;
         for (const [otherWs, otherClient] of clients.entries()) {
-          if (otherClient.userId === targetUserCodeOrId || otherClient.user?.userCode === targetUserCodeOrId) {
+          if (otherClient.userId === targetUserCodeOrId || otherClient.user?.userCode === targetUserCodeOrId || otherClient.user?.id === targetUserCodeOrId) {
             if (otherWs.readyState === WebSocket.OPEN) {
               otherWs.send(JSON.stringify({
                 type: 'FRIEND_REQUEST_RECEIVED',
                 payload: request
+              }));
+            }
+          }
+        }
+        return;
+      }
+
+      // Handle Respond Friend Request
+      if (type === 'RESPOND_FRIEND_REQUEST') {
+        const { requestId, senderId, accepted, responder } = payload;
+        for (const [otherWs, otherClient] of clients.entries()) {
+          if (otherClient.userId === senderId || otherClient.user?.id === senderId || otherClient.user?.userCode === senderId) {
+            if (otherWs.readyState === WebSocket.OPEN) {
+              otherWs.send(JSON.stringify({
+                type: 'FRIEND_REQUEST_ACCEPTED',
+                payload: { requestId, responder, accepted }
+              }));
+            }
+          }
+        }
+        return;
+      }
+
+      // Handle Send Direct Message
+      if (type === 'SEND_DIRECT_MESSAGE') {
+        const { directMessage } = payload;
+        if (!directMessage || !directMessage.receiverId) return;
+
+        const targetIds = new Set([directMessage.senderId, directMessage.receiverId]);
+        for (const [clientWs, client] of clients.entries()) {
+          if (targetIds.has(client.userId) || (client.user && targetIds.has(client.user.id))) {
+            if (clientWs.readyState === WebSocket.OPEN) {
+              clientWs.send(JSON.stringify({
+                type: 'DIRECT_MESSAGE',
+                payload: directMessage
               }));
             }
           }
