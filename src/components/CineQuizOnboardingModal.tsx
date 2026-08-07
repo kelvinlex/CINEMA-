@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Film, Sparkles, CheckCircle2, ChevronRight, Award, UserCheck, Camera, Popcorn } from 'lucide-react';
+import { Film, CheckCircle2, ChevronRight, Award, UserCheck, Camera, Popcorn } from 'lucide-react';
 import { User } from '../types';
 
 interface CineQuizOnboardingModalProps {
@@ -26,7 +26,7 @@ const QUIZ_QUESTIONS: Question[] = [
   },
   {
     id: 2,
-    question: 'Como você prefere acompanhar uma sessão no CineParty?',
+    question: 'Como você prefere acompanhar uma sessão no MovieMates?',
     options: [
       { text: '💬 Comentando cada detalhe no chat em tempo real', category: 'chat' },
       { text: '🔥 Reagindo com emojis flutuantes sobre a tela', category: 'reactions' },
@@ -106,7 +106,7 @@ const QUIZ_QUESTIONS: Question[] = [
   },
   {
     id: 10,
-    question: 'O que torna a experiência do CineParty perfeita para você?',
+    question: 'O que torna a experiência do MovieMates perfeita para você?',
     options: [
       { text: '⚡ Sincronização em tempo real sem atrasos', category: 'tech' },
       { text: '👥 Amigos reunidos conversando e se divertindo', category: 'social' },
@@ -129,13 +129,12 @@ export const CineQuizOnboardingModal: React.FC<CineQuizOnboardingModalProps> = (
   isOpen,
   onComplete
 }) => {
-  const [currentStep, setCurrentStep] = useState(0); // 0-9: quiz, 10: profile setup
+  const [currentStep, setCurrentStep] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   
-  // Profile form state
   const [name, setName] = useState('');
   const [avatar, setAvatar] = useState(PRESET_AVATARS[0]);
-  const [bio, setBio] = useState('Apaixonado por filmes, séries e maratonar no CineParty! 🍿');
+  const [bio, setBio] = useState('Apaixonado por filmes, séries e maratonar no MovieMates! 🍿');
 
   if (!isOpen) return null;
 
@@ -146,13 +145,11 @@ export const CineQuizOnboardingModal: React.FC<CineQuizOnboardingModalProps> = (
     if (currentStep < 9) {
       setCurrentStep((prev) => prev + 1);
     } else {
-      // Finished all 10 questions -> proceed to profile creation
       setCurrentStep(10);
     }
   };
 
   const getRankBadge = () => {
-    // Generate a cinematic rank based on answers
     const values = Object.values(answers);
     const hasScifi = values.some(v => v === 0);
     const hasReactions = values.some(v => v === 1);
@@ -163,7 +160,7 @@ export const CineQuizOnboardingModal: React.FC<CineQuizOnboardingModalProps> = (
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
-    const finalName = name.trim() || 'Cinéfilo CineParty';
+    const finalName = name.trim() || 'Cinéfilo MovieMates';
     const randomCode = Math.floor(1000000 + Math.random() * 9000000).toString();
     const rank = getRankBadge();
 
@@ -171,7 +168,7 @@ export const CineQuizOnboardingModal: React.FC<CineQuizOnboardingModalProps> = (
       id: `user-${Date.now()}`,
       userCode: randomCode,
       name: finalName,
-      email: `${finalName.toLowerCase().replace(/\s+/g, '')}@cineparty.app`,
+      email: `${finalName.toLowerCase().replace(/\s+/g, '')}@moviemates.app`,
       avatar: avatar,
       bio: `${bio} | Rank: ${rank.title}`,
       role: 'moderator'
@@ -181,13 +178,9 @@ export const CineQuizOnboardingModal: React.FC<CineQuizOnboardingModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-lg animate-fade-in">
-      <div className="w-full max-w-xl bg-[#10121A] border border-purple-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B0C10] animate-fade-in">
+      <div className="w-full max-w-xl bg-[#12141F] border border-neutral-800 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
         
-        {/* Glowing Background Ambiance */}
-        <div className="absolute -top-24 -left-24 w-60 h-60 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -right-24 w-60 h-60 bg-red-600/20 rounded-full blur-3xl pointer-events-none" />
-
         {currentStep < 10 ? (
           /* QUIZ QUESTIONS PHASE */
           <div>
@@ -197,15 +190,15 @@ export const CineQuizOnboardingModal: React.FC<CineQuizOnboardingModalProps> = (
                 <img
                   src="/logo.jpeg"
                   alt="MovieMates Logo"
-                  className="w-10 h-10 rounded-2xl object-cover border border-purple-500/50 shadow-lg shadow-purple-950/80"
+                  className="w-10 h-10 rounded-2xl object-cover border border-neutral-700 shadow-md"
                 />
                 <div>
                   <h3 className="text-sm font-extrabold text-white">Quiz MovieMates 🎬</h3>
-                  <p className="text-[11px] text-purple-300">Descubra seu perfil cinemático</p>
+                  <p className="text-[11px] text-neutral-400">Descubra seu perfil cinemático</p>
                 </div>
               </div>
 
-              <span className="text-xs font-mono font-bold text-purple-400 bg-purple-950/80 px-3 py-1 rounded-full border border-purple-800/60">
+              <span className="text-xs font-mono font-bold text-neutral-300 bg-neutral-900 px-3 py-1 rounded-full border border-neutral-800">
                 Pergunta {currentStep + 1} de 10
               </span>
             </div>
@@ -213,7 +206,7 @@ export const CineQuizOnboardingModal: React.FC<CineQuizOnboardingModalProps> = (
             {/* Progress Bar Line */}
             <div className="w-full h-2 bg-neutral-900 rounded-full mb-6 overflow-hidden border border-neutral-800">
               <div
-                className="h-full bg-gradient-to-r from-purple-600 via-indigo-500 to-red-500 transition-all duration-300 rounded-full"
+                className="h-full bg-purple-600 transition-all duration-300 rounded-full"
                 style={{ width: `${((currentStep + 1) / 10) * 100}%` }}
               />
             </div>
@@ -229,7 +222,7 @@ export const CineQuizOnboardingModal: React.FC<CineQuizOnboardingModalProps> = (
                 <button
                   key={idx}
                   onClick={() => handleSelectOption(idx)}
-                  className="w-full p-3.5 sm:p-4 rounded-2xl bg-neutral-900/80 hover:bg-purple-950/60 border border-neutral-800 hover:border-purple-500/60 text-xs sm:text-sm font-medium text-left text-neutral-200 hover:text-white transition-all flex items-center justify-between group active:scale-98 shadow-sm"
+                  className="w-full p-3.5 sm:p-4 rounded-2xl bg-neutral-900 border border-neutral-800 hover:border-neutral-700 text-xs sm:text-sm font-medium text-left text-neutral-200 hover:text-white transition-all flex items-center justify-between group active:scale-98 shadow-sm"
                 >
                   <span>{opt.text}</span>
                   <ChevronRight className="w-4 h-4 text-neutral-500 group-hover:text-purple-400 group-hover:translate-x-1 transition-all shrink-0" />
@@ -242,11 +235,11 @@ export const CineQuizOnboardingModal: React.FC<CineQuizOnboardingModalProps> = (
           /* PROFILE SETUP PHASE (Step 10) */
           <form onSubmit={handleSaveProfile} className="space-y-5 animate-fade-in">
             <div className="text-center mb-4">
-              <div className="inline-flex p-3 rounded-2xl bg-gradient-to-tr from-purple-600 via-indigo-600 to-red-600 text-white shadow-xl shadow-purple-950/60 mb-2">
-                <Award className="w-8 h-8 animate-pulse" />
+              <div className="inline-flex p-3 rounded-2xl bg-neutral-900 border border-neutral-800 text-white shadow-xl mb-2">
+                <Award className="w-8 h-8 text-purple-400" />
               </div>
               <h3 className="text-lg font-black text-white">Quiz Concluído! 🎉</h3>
-              <p className="text-xs text-purple-300 mt-0.5">
+              <p className="text-xs text-neutral-400 mt-0.5">
                 Seu Rank: <span className="font-bold text-purple-400">{getRankBadge().title}</span>
               </p>
             </div>
@@ -265,7 +258,7 @@ export const CineQuizOnboardingModal: React.FC<CineQuizOnboardingModalProps> = (
                     onClick={() => setAvatar(url)}
                     className={`w-11 h-11 rounded-full object-cover cursor-pointer border-2 transition-all ${
                       avatar === url
-                        ? 'border-purple-500 scale-110 shadow-lg shadow-purple-950/80 ring-2 ring-purple-400'
+                        ? 'border-purple-500 scale-110 shadow-lg'
                         : 'border-neutral-800 opacity-60 hover:opacity-100 hover:scale-105'
                     }`}
                   />
@@ -276,7 +269,7 @@ export const CineQuizOnboardingModal: React.FC<CineQuizOnboardingModalProps> = (
             {/* Name Input */}
             <div>
               <label className="block text-xs font-semibold text-neutral-300 mb-1">
-                Seu Nome ou Apelido no CineParty:
+                Seu Nome ou Apelido no MovieMates:
               </label>
               <input
                 type="text"
@@ -284,7 +277,7 @@ export const CineQuizOnboardingModal: React.FC<CineQuizOnboardingModalProps> = (
                 placeholder="Ex: Carlos Anfitrião ou PipocaMaster"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full bg-neutral-900/90 border border-neutral-800 focus:border-purple-500 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:ring-1 focus:ring-purple-500 shadow-inner"
+                className="w-full bg-neutral-900 border border-neutral-800 focus:border-purple-500 rounded-xl px-4 py-2.5 text-xs sm:text-sm text-white focus:outline-none shadow-inner"
               />
             </div>
 
@@ -295,20 +288,20 @@ export const CineQuizOnboardingModal: React.FC<CineQuizOnboardingModalProps> = (
               </label>
               <input
                 type="text"
-                placeholder="Ex: Pronto para maratonar filmes sci-fi em grupo!"
+                placeholder="Ex: Pronto para maratonar filmes no MovieMates!"
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
-                className="w-full bg-neutral-900/90 border border-neutral-800 focus:border-purple-500 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none shadow-inner"
+                className="w-full bg-neutral-900 border border-neutral-800 focus:border-purple-500 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none shadow-inner"
               />
             </div>
 
             {/* Submit Button */}
             <button
               type="submit"
-              className="w-full py-3.5 bg-gradient-to-r from-purple-700 via-indigo-600 to-red-600 hover:from-purple-600 hover:to-red-500 text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-xl shadow-purple-950/80 border border-purple-500/40 hover:scale-102 active:scale-95 transition-all flex items-center justify-center space-x-2"
+              className="w-full py-3.5 bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-xl border border-white/10 hover:scale-102 active:scale-95 transition-all flex items-center justify-center space-x-2"
             >
               <UserCheck className="w-5 h-5" />
-              <span>Salvar Perfil e Entrar no CineParty ✨</span>
+              <span>Salvar Perfil e Entrar no MovieMates ✨</span>
             </button>
           </form>
         )}

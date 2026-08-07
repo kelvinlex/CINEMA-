@@ -12,12 +12,22 @@ import { BottomHotbar } from './components/BottomHotbar';
 import { CineAIAssistantModal } from './components/CineAIAssistantModal';
 import { CineQuizOnboardingModal } from './components/CineQuizOnboardingModal';
 import { CineCutsceneIntro } from './components/CineCutsceneIntro';
+import { Language, translations } from './i18n';
 import { User, WatchRoom, ChatMessage, WSMessage, MediaType, Friend, DirectMessage, FloatingReaction } from './types';
-import { Film, Play, Users, PlusCircle, Lock, ShieldAlert, CheckCircle2, Sparkles, Tv, Flame, MessageSquare } from 'lucide-react';
+import { Film, Play, Users, PlusCircle, Lock, ShieldAlert, CheckCircle2, Tv, Flame, MessageSquare } from 'lucide-react';
 
 export default function App() {
   // Navigation & Active Tab
   const [activeTab, setActiveTab] = useState<'home' | 'rooms' | 'friends' | 'profile'>('home');
+  
+  // App Language (pt, en, es)
+  const [language, setLanguage] = useState<Language>(() => {
+    try {
+      return (localStorage.getItem('moviemates_lang') as Language) || 'pt';
+    } catch (e) {
+      return 'pt';
+    }
+  });
   
   // Cutscene Intro state (Shows before quiz)
   const [showCutscene, setShowCutscene] = useState<boolean>(() => {
@@ -670,6 +680,11 @@ export default function App() {
           onSaveProfile={(u) => setCurrentUser(u)}
           currentTheme={theme}
           onChangeTheme={(t) => setTheme(t)}
+          currentLanguage={language}
+          onChangeLanguage={(l) => {
+            setLanguage(l);
+            try { localStorage.setItem('moviemates_lang', l); } catch(e){}
+          }}
         />
       )}
 
