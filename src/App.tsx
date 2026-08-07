@@ -81,7 +81,14 @@ export default function App() {
   });
 
   // Navigation & Modals State
-  const [activeRoomId, setActiveRoomId] = useState<string | null>(null);
+  const [activeRoomId, setActiveRoomId] = useState<string | null>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('room') || null;
+    } catch (e) {
+      return null;
+    }
+  });
   const [roomsList, setRoomsList] = useState<WatchRoom[]>([
     {
       id: 'cinedark-vip-1',
