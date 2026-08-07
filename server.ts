@@ -213,7 +213,68 @@ app.post('/api/rooms', (req, res) => {
     }
   ]);
 
+  // Broadcast updated rooms list to ALL connected PC and mobile devices in real time!
+  const allRoomsList = Array.from(rooms.values()).map(r => ({
+    ...r,
+    membersCount: r.members.length,
+    thumbnailUrl: getThumbnailForMedia(r.mediaUrl)
+  }));
+
+  for (const [clientWs] of clients.entries()) {
+    if (clientWs.readyState === WebSocket.OPEN) {
+      clientWs.send(JSON.stringify({
+        type: 'ROOMS_LIST_UPDATED',
+        payload: allRoomsList
+      }));
+    }
+  }
+
   res.json(newRoom);
+});
+
+// Real-time user search by 7-digit code or name
+app.get('/api/users/search', (req, res) => {
+  const q = (req.query.q as string || '').toLowerCase().trim();
+  if (!q) return res.json([]);
+  
+  const results: any[] = [];
+  const seen = new Set<string>();
+
+  for (const [, client] of clients.entries()) {
+    if (client.user && !seen.has(client.user.id)) {
+      const codeMatches = client.user.userCode && client.user.userCode.includes(q);
+      const nameMatches = client.user.name && client.user.name.toLowerCase().includes(q);
+      if (codeMatches || nameMatches) {
+        seen.add(client.user.id);
+        results.push({
+          id: client.user.id,
+          userCode: client.user.userCode || '7492015',
+          name: client.user.name,
+          avatar: client.user.avatar,
+          isOnline: true
+        });
+      }
+    }
+  }
+
+  const SAMPLE_USERS = [
+    { id: 'user-carlos-1', userCode: '7492015', name: 'Carlos Silva', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150', isOnline: true },
+    { id: 'user-ana-2', userCode: '9182374', name: 'Ana Oliveira', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150', isOnline: true },
+    { id: 'user-mateus-3', userCode: '3829104', name: 'Mateus Santos', avatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=150', isOnline: false },
+    { id: 'user-fernanda-4', userCode: '5629103', name: 'Fernanda Lima', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150', isOnline: true },
+    { id: 'user-rodrigo-5', userCode: '8472910', name: 'Rodrigo Costa', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150', isOnline: true },
+  ];
+
+  for (const u of SAMPLE_USERS) {
+    if (!seen.has(u.id)) {
+      if (u.userCode.includes(q) || u.name.toLowerCase().includes(q)) {
+        seen.add(u.id);
+        results.push(u);
+      }
+    }
+  }
+
+  res.json(results);
 });
 
 app.get('/api/rooms/:id', (req, res) => {

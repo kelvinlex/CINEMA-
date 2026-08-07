@@ -300,6 +300,10 @@ export default function App() {
             } else {
               alert(payload.reason || 'Sua solicitação para entrar na sala foi recusada.');
             }
+          } else if (type === 'ROOMS_LIST_UPDATED') {
+            if (Array.isArray(payload)) {
+              setRoomsList(payload);
+            }
           } else if (type === 'DIRECT_MESSAGE') {
             setDirectMessages((prev) => [...prev, payload]);
           } else if (type === 'KICK_USER') {
@@ -457,6 +461,7 @@ export default function App() {
 
     if (!room.isPrivate || isHost || isMember) {
       // Direct join for public rooms or host/existing members
+      setCurrentRoom(room);
       setActiveRoomId(room.id);
     } else {
       // Private room: send request to host

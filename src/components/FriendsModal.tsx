@@ -48,22 +48,41 @@ export const FriendsModal: React.FC<FriendsModalProps> = ({
   onOpenFullChat
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<Omit<Friend, 'addedAt'>[]>([]);
   const [selectedFriend, setSelectedFriend] = useState<Friend | null>(null);
-
-  // Selected profile user for the preview backdrop modal
   const [previewUser, setPreviewUser] = useState<Omit<Friend, 'addedAt'> | null>(null);
 
-  if (!isOpen) return null;
+  React.useEffect(() => {
+    if (!searchQuery.trim()) {
+      setSearchResults([]);
+      return;
+    }
+    const q = searchQuery.trim();
+    let isCancelled = false;
 
-  // Filter users based on 7-digit code or name
-  const searchResults = searchQuery.trim()
-    ? SAMPLE_USERS.filter(
-        (u) =>
-          u.id !== currentUser.id &&
-          (u.userCode.includes(searchQuery.trim()) ||
-            u.name.toLowerCase().includes(searchQuery.toLowerCase()))
-      )
-    : [];
+    const localMatches = SAMPLE_USERS.filter(
+      (u) =>
+        u.id !== currentUser.id &&
+        (u.userCode.includes(q) || u.name.toLowerCase().includes(q.toLowerCase()))
+    );
+    setSearchResults(localMatches);
+
+    fetch(`/api/users/search?q=${encodeURIComponent(q)}`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (!isCancelled && Array.isArray(data)) {
+          const filtered = data.filter((u) => u.id !== currentUser.id);
+          setSearchResults(filtered);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [searchQuery, currentUser.id]);
+
+  if (!isOpen) return null;
 
   const isAlreadyFriend = (userId: string) => friends.some((f) => f.id === userId);
 
