@@ -8,6 +8,7 @@ export default defineConfig(() => {
     base: './',
     build: {
       target: 'es2015',
+      modulePreload: false,
     },
     plugins: [react(), tailwindcss()],
     resolve: {
