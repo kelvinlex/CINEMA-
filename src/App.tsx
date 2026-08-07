@@ -15,6 +15,7 @@ import { CineCutsceneIntro } from './components/CineCutsceneIntro';
 import { Language, translations } from './i18n';
 import { User, WatchRoom, ChatMessage, WSMessage, MediaType, Friend, DirectMessage, FloatingReaction, FriendRequest } from './types';
 import { Film, Play, Users, PlusCircle, Lock, ShieldAlert, CheckCircle2, Tv, Flame, MessageSquare, Popcorn } from 'lucide-react';
+import { getServerBaseUrl, getWsUrl } from './config';
 
 export default function App() {
   // Navigation & Active Tab
@@ -196,7 +197,7 @@ export default function App() {
   // Register current user on backend for real-time code search
   useEffect(() => {
     if (currentUser) {
-      fetch('/api/users/register', {
+      fetch(`${getServerBaseUrl()}/api/users/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user: currentUser })
@@ -207,7 +208,7 @@ export default function App() {
   // Fetch Available Rooms from Backend API
   const fetchRooms = async () => {
     try {
-      const res = await fetch('/api/rooms');
+      const res = await fetch(`${getServerBaseUrl()}/api/rooms`);
       if (res.ok) {
         const data = await res.json();
         setRoomsList(data);
@@ -219,7 +220,7 @@ export default function App() {
 
   const fetchRoomDetails = async (roomId: string) => {
     try {
-      const res = await fetch(`/api/rooms/${roomId}`);
+      const res = await fetch(`${getServerBaseUrl()}/api/rooms/${roomId}`);
       if (res.ok) {
         const data = await res.json();
         if (data.room) setCurrentRoom(data.room);
@@ -244,9 +245,7 @@ export default function App() {
     const connect = () => {
       if (isDisposed) return;
 
-      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsUrl = `${protocol}//${window.location.host}/ws`;
-
+      const wsUrl = getWsUrl();
       const socket = new WebSocket(wsUrl);
       wsRef.current = socket;
 
@@ -473,7 +472,7 @@ export default function App() {
     setActiveRoomId(createdRoom.id);
 
     try {
-      const res = await fetch('/api/rooms', {
+      const res = await fetch(`${getServerBaseUrl()}/api/rooms`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

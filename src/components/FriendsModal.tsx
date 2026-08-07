@@ -21,6 +21,8 @@ interface FriendsModalProps {
   onOpenFullChat: (friend: Friend) => void;
 }
 
+import { getServerBaseUrl } from '../config';
+
 export const FriendsModal: React.FC<FriendsModalProps> = ({
   isOpen,
   onClose,
@@ -51,7 +53,7 @@ export const FriendsModal: React.FC<FriendsModalProps> = ({
     const q = searchQuery.trim();
     let isCancelled = false;
 
-    fetch(`/api/users/search?q=${encodeURIComponent(q)}`)
+    fetch(`${getServerBaseUrl()}/api/users/search?q=${encodeURIComponent(q)}`)
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => {
         if (!isCancelled && Array.isArray(data)) {
