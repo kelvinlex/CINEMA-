@@ -11,6 +11,7 @@ import { PrivateJoinRequestModal } from './components/PrivateJoinRequestModal';
 import { BottomHotbar } from './components/BottomHotbar';
 import { CineAIAssistantModal } from './components/CineAIAssistantModal';
 import { CineQuizOnboardingModal } from './components/CineQuizOnboardingModal';
+import { CineCutsceneIntro } from './components/CineCutsceneIntro';
 import { User, WatchRoom, ChatMessage, WSMessage, MediaType, Friend, DirectMessage, FloatingReaction } from './types';
 import { Film, Play, Users, PlusCircle, Lock, ShieldAlert, CheckCircle2, Sparkles, Tv, Flame, MessageSquare } from 'lucide-react';
 
@@ -18,6 +19,15 @@ export default function App() {
   // Navigation & Active Tab
   const [activeTab, setActiveTab] = useState<'home' | 'rooms' | 'friends' | 'profile'>('home');
   
+  // Cutscene Intro state (Shows before quiz)
+  const [showCutscene, setShowCutscene] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('cineparty_quiz_done') !== 'true';
+    } catch (e) {
+      return true;
+    }
+  });
+
   // Active Color Theme (5 palettes: cyber-purple, crimson-red, electric-cyan, luxury-amber, emerald-green)
   const [theme, setTheme] = useState<string>(() => {
     try {
@@ -34,7 +44,7 @@ export default function App() {
     } catch (e) {}
   }, [theme]);
 
-  // Onboarding Quiz state (Triggers before entering app)
+  // Onboarding Quiz state (Triggers after cutscene)
   const [hasCompletedQuiz, setHasCompletedQuiz] = useState<boolean>(() => {
     try {
       return localStorage.getItem('cineparty_quiz_done') === 'true';
@@ -719,13 +729,19 @@ export default function App() {
         }}
       />
 
+      {showCutscene && !hasCompletedQuiz && (
+        <CineCutsceneIntro onStartQuiz={() => setShowCutscene(false)} />
+      )}
+
       <CineQuizOnboardingModal
-        isOpen={!hasCompletedQuiz}
+        isOpen={!hasCompletedQuiz && !showCutscene}
         onComplete={(newUser) => {
           setCurrentUser(newUser);
           setHasCompletedQuiz(true);
-          localStorage.setItem('cineparty_quiz_done', 'true');
-          localStorage.setItem('cineparty_user', JSON.stringify(newUser));
+          try {
+            localStorage.setItem('cineparty_quiz_done', 'true');
+            localStorage.setItem('cineparty_user', JSON.stringify(newUser));
+          } catch (e) {}
         }}
       />
 
