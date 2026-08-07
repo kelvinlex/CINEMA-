@@ -20,25 +20,35 @@ export default function App() {
   
   // Active Color Theme (5 palettes: cyber-purple, crimson-red, electric-cyan, luxury-amber, emerald-green)
   const [theme, setTheme] = useState<string>(() => {
-    return localStorage.getItem('moviemates_theme') || 'cyber-purple';
+    try {
+      return localStorage.getItem('moviemates_theme') || 'cyber-purple';
+    } catch (e) {
+      return 'cyber-purple';
+    }
   });
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('moviemates_theme', theme);
+    try {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('moviemates_theme', theme);
+    } catch (e) {}
   }, [theme]);
 
   // Onboarding Quiz state (Triggers before entering app)
   const [hasCompletedQuiz, setHasCompletedQuiz] = useState<boolean>(() => {
-    return localStorage.getItem('cineparty_quiz_done') === 'true';
+    try {
+      return localStorage.getItem('cineparty_quiz_done') === 'true';
+    } catch (e) {
+      return false;
+    }
   });
 
   // Current Authenticated User (Saved from quiz or loaded)
   const [currentUser, setCurrentUser] = useState<User | null>(() => {
-    const saved = localStorage.getItem('cineparty_user');
-    if (saved) {
-      try { return JSON.parse(saved); } catch (e) {}
-    }
+    try {
+      const saved = localStorage.getItem('cineparty_user');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
     return {
       id: 'user-host-1',
       userCode: '7492015',
@@ -52,7 +62,26 @@ export default function App() {
 
   // Navigation & Modals State
   const [activeRoomId, setActiveRoomId] = useState<string | null>(null);
-  const [roomsList, setRoomsList] = useState<WatchRoom[]>([]);
+  const [roomsList, setRoomsList] = useState<WatchRoom[]>([
+    {
+      id: 'cinedark-vip-1',
+      title: 'MovieMates VIP - Sala Pública',
+      description: 'Sala pública de teste para assistir filmes e conversar em tempo real.',
+      hostId: 'user-host-1',
+      hostName: 'Carlos Anfitrião',
+      category: 'Cinema',
+      mediaUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+      mediaType: 'direct',
+      isPlaying: false,
+      currentTime: 0,
+      isChatLocked: false,
+      mutedUserIds: [],
+      members: [],
+      createdAt: Date.now(),
+      isPrivate: false,
+      maxCapacity: 10
+    }
+  ]);
 
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
