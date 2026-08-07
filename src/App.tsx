@@ -565,6 +565,7 @@ export default function App() {
           setCurrentUser(null);
           setActiveRoomId(null);
         }}
+        activeRoomId={activeRoomId || undefined}
         activeRoomTitle={currentRoom?.title}
         onLeaveRoom={() => {
           setActiveRoomId(null);
@@ -577,9 +578,9 @@ export default function App() {
       {/* MAIN VIEW AREA */}
       {activeRoomId && currentRoom ? (
         /* WATCH ROOM SCREEN (Top Player, Bottom Chat - Minimal & Unpolluted) */
-        <main className="flex-1 flex flex-col lg:flex-row h-[calc(100vh-45px)] overflow-hidden">
-          {/* Top Half / Left Column: Video Player */}
-          <div className="lg:w-7/12 xl:w-2/3 h-[50vh] lg:h-full bg-black flex flex-col">
+        <main className="flex-1 flex flex-col lg:flex-row h-[calc(100vh-50px)] overflow-hidden">
+          {/* Top / Left Column: Video Player */}
+          <div className="w-full lg:w-7/12 xl:w-2/3 shrink-0 lg:shrink aspect-video lg:aspect-auto lg:h-full bg-black flex flex-col z-20 shadow-xl">
             <VideoPlayer
               room={currentRoom}
               isModerator={isModerator}
@@ -593,8 +594,8 @@ export default function App() {
             />
           </div>
 
-          {/* Bottom Half / Right Column: Realtime Chat */}
-          <div className="lg:w-5/12 xl:w-1/3 h-[calc(50vh-45px)] lg:h-full flex flex-col bg-[#0B0B0E] border-l border-red-950/50">
+          {/* Bottom / Right Column: Realtime Chat */}
+          <div className="flex-1 lg:w-5/12 xl:w-1/3 min-h-0 lg:h-full flex flex-col bg-[#0B0B0E] border-t lg:border-t-0 lg:border-l border-neutral-800">
             <RealtimeChat
               room={currentRoom}
               messages={messages}

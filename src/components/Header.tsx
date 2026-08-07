@@ -10,6 +10,7 @@ interface HeaderProps {
   onOpenDocModal?: () => void;
   onOpenFriends: () => void;
   onLogout: () => void;
+  activeRoomId?: string;
   activeRoomTitle?: string;
   onLeaveRoom?: () => void;
   onOpenCineAI?: () => void;
@@ -23,6 +24,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenCreateRoom,
   onOpenFriends,
   onLogout,
+  activeRoomId,
   activeRoomTitle,
   onLeaveRoom,
   onOpenCineAI,
@@ -54,11 +56,41 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         <div className="flex items-center space-x-2">
+          {/* Share WhatsApp Button */}
+          <button
+            onClick={() => {
+              if (activeRoomId) {
+                const roomUrl = `${window.location.origin}/?room=${activeRoomId}`;
+                const text = `Vem assistir comigo no MovieMates! 🍿 Entrar na sala "${activeRoomTitle || 'Cinema'}": ${roomUrl}`;
+                window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+              }
+            }}
+            className="flex items-center space-x-1 px-2.5 py-1.5 bg-green-950/80 hover:bg-green-900 border border-green-700/80 text-green-300 text-xs font-bold rounded-xl shadow-md transition-all active:scale-95 cursor-pointer"
+            title="Compartilhar no WhatsApp"
+          >
+            <span>WhatsApp 📱</span>
+          </button>
+
+          {/* Copy Link Button */}
+          <button
+            onClick={() => {
+              if (activeRoomId) {
+                const roomUrl = `${window.location.origin}/?room=${activeRoomId}`;
+                navigator.clipboard.writeText(roomUrl);
+                alert('🔗 Link da sala copiado! Compartilhe com seus amigos.');
+              }
+            }}
+            className="flex items-center space-x-1 px-2.5 py-1.5 bg-purple-950/80 hover:bg-purple-900 border border-purple-700/80 text-purple-200 text-xs font-bold rounded-xl shadow-md transition-all active:scale-95 cursor-pointer"
+            title="Copiar Link da Sala"
+          >
+            <span>Copiar Link 🔗</span>
+          </button>
+
           <button
             onClick={onOpenFriends}
-            className="flex items-center space-x-1.5 text-xs font-bold bg-neutral-900 hover:bg-neutral-800 text-red-300 px-3 py-1.5 rounded-xl border border-neutral-800 transition-colors"
+            className="flex items-center space-x-1.5 text-xs font-bold bg-neutral-900 hover:bg-neutral-800 text-neutral-300 px-3 py-1.5 rounded-xl border border-neutral-800 transition-colors"
           >
-            <Users className="w-4 h-4 text-red-500" />
+            <Users className="w-4 h-4 text-purple-400" />
             <span className="hidden sm:inline">Amigos</span>
           </button>
         </div>
