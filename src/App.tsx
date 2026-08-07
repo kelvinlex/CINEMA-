@@ -184,6 +184,7 @@ export default function App() {
     roomId: string;
     roomTitle: string;
   } | null>(null);
+  const [friendRequestPopUp, setFriendRequestPopUp] = useState<FriendRequest | null>(null);
 
   // Active Watch Room State
   const [currentRoom, setCurrentRoom] = useState<WatchRoom | null>(null);
@@ -320,6 +321,10 @@ export default function App() {
             if (Array.isArray(payload)) {
               setRoomsList(payload);
             }
+          } else if (type === 'FRIEND_REQUEST_RECEIVED') {
+            const req: FriendRequest = payload;
+            setFriendRequests((prev) => [req, ...prev.filter(r => r.id !== req.id)]);
+            setFriendRequestPopUp(req);
           } else if (type === 'FRIEND_REQUEST_ACCEPTED') {
             if (payload && payload.responder) {
               const acceptedUser = payload.responder;
@@ -586,6 +591,44 @@ export default function App() {
           <button onClick={() => setRoomInviteToast(null)} className="text-neutral-400 hover:text-white p-1">
             ✕
           </button>
+        </div>
+      )}
+
+      {/* Real-Time Friend Request Pop-up Banner */}
+      {friendRequestPopUp && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 bg-[#121217] border-2 border-purple-500/80 text-white px-4 sm:px-5 py-3.5 rounded-3xl shadow-2xl flex items-center space-x-3.5 max-w-md w-[92vw] animate-bounce">
+          <img
+            src={friendRequestPopUp.senderAvatar}
+            alt={friendRequestPopUp.senderName}
+            className="w-11 h-11 rounded-full object-cover border-2 border-purple-400 shrink-0 shadow-md"
+          />
+          <div className="flex-1 min-w-0">
+            <h4 className="text-xs font-black text-purple-300 truncate">👥 Pedido de Amizade!</h4>
+            <p className="text-xs text-white truncate font-bold">{friendRequestPopUp.senderName}</p>
+            <span className="text-[10px] text-neutral-400 font-mono">Código: #{friendRequestPopUp.senderUserCode}</span>
+          </div>
+
+          <div className="flex items-center space-x-1.5 shrink-0">
+            <button
+              onClick={() => {
+                handleAcceptFriendRequest(friendRequestPopUp);
+                setFriendRequestPopUp(null);
+              }}
+              className="px-3 py-1.5 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-black text-xs rounded-xl shadow-md transition-all active:scale-95 cursor-pointer"
+            >
+              Aceitar ✓
+            </button>
+            <button
+              onClick={() => {
+                handleDeclineFriendRequest(friendRequestPopUp.id);
+                setFriendRequestPopUp(null);
+              }}
+              className="p-1.5 bg-neutral-800 hover:bg-neutral-700 text-neutral-400 hover:text-white rounded-xl text-xs transition-colors cursor-pointer"
+              title="Recusar"
+            >
+              ✕
+            </button>
+          </div>
         </div>
       )}
 

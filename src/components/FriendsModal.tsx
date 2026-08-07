@@ -94,25 +94,51 @@ export const FriendsModal: React.FC<FriendsModalProps> = ({
             </button>
 
             <div className="flex items-center space-x-3">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-red-950 via-red-800 to-red-600 flex items-center justify-center shadow-lg shadow-red-950/80 border border-red-700/50">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-purple-950 via-purple-800 to-purple-600 flex items-center justify-center shadow-lg shadow-purple-950/80 border border-purple-700/50">
                 <Users className="w-5 h-5 text-white" />
               </div>
               <div>
                 <h1 className="text-base sm:text-lg font-black text-white tracking-tight">Comunidade de Amigos</h1>
                 <p className="text-xs text-neutral-400">
-                  Seu Código: <span className="font-mono text-red-400 font-extrabold">{currentUser.userCode || '7492015'}</span>
+                  Seu Código: <span className="font-mono text-purple-400 font-extrabold">{currentUser.userCode || '7492015'}</span>
                 </p>
               </div>
             </div>
           </div>
 
-          <button
-            onClick={onClose}
-            className="p-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-white transition-colors border border-neutral-800"
-            title="Fechar Tela de Amigos"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={() => {
+                const inviteUrl = `${window.location.origin}/?add=${currentUser.userCode}`;
+                const text = `Me adicione no MovieMates para assistirmos filmes juntos! 🍿 Clique no link para me adicionar: ${inviteUrl}`;
+                window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
+              }}
+              className="px-2.5 py-1.5 bg-green-950/90 hover:bg-green-900 border border-green-700/80 text-green-300 text-xs font-bold rounded-xl shadow-md transition-all active:scale-95 cursor-pointer flex items-center gap-1"
+              title="Enviar Convite no WhatsApp"
+            >
+              <span>WhatsApp 📱</span>
+            </button>
+
+            <button
+              onClick={() => {
+                const inviteUrl = `${window.location.origin}/?add=${currentUser.userCode}`;
+                navigator.clipboard.writeText(inviteUrl);
+                alert('🔗 Link de convite de amizade copiado! Compartilhe com seus amigos.');
+              }}
+              className="px-2.5 py-1.5 bg-purple-950/90 hover:bg-purple-900 border border-purple-700/80 text-purple-200 text-xs font-bold rounded-xl shadow-md transition-all active:scale-95 cursor-pointer flex items-center gap-1"
+              title="Copiar Link de Convite"
+            >
+              <span>Copiar Link 🔗</span>
+            </button>
+
+            <button
+              onClick={onClose}
+              className="p-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-white transition-colors border border-neutral-800"
+              title="Fechar Tela de Amigos"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </header>
 
         {/* Main Fullscreen Body Container */}
