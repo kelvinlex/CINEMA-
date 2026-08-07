@@ -187,6 +187,17 @@ export default function App() {
   // Persistent WebSocket Reference
   const wsRef = useRef<WebSocket | null>(null);
 
+  // Register current user on backend for real-time code search
+  useEffect(() => {
+    if (currentUser) {
+      fetch('/api/users/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user: currentUser })
+      }).catch(() => {});
+    }
+  }, [currentUser]);
+
   // Fetch Available Rooms from Backend API
   const fetchRooms = async () => {
     try {

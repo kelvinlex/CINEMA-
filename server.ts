@@ -232,7 +232,20 @@ app.post('/api/rooms', (req, res) => {
   res.json(newRoom);
 });
 
-// Real-time user search by 7-digit code or name
+// Registered real users store (populated on WS connect, room join, or profile setup)
+const registeredUsers: Map<string, User> = new Map();
+
+// Register user endpoint
+app.post('/api/users/register', (req, res) => {
+  const { user } = req.body;
+  if (user && user.id) {
+    registeredUsers.set(user.id, user);
+    return res.json({ success: true, user });
+  }
+  return res.status(400).json({ error: 'Dados invalidos' });
+});
+
+// Real-time user search by 7-digit code or name (ONLY REAL USERS)
 app.get('/api/users/search', (req, res) => {
   const q = (req.query.q as string || '').toLowerCase().trim();
   if (!q) return res.json([]);
@@ -240,6 +253,7 @@ app.get('/api/users/search', (req, res) => {
   const results: any[] = [];
   const seen = new Set<string>();
 
+  // 1. Search connected active WebSocket clients
   for (const [, client] of clients.entries()) {
     if (client.user && !seen.has(client.user.id)) {
       const codeMatches = client.user.userCode && client.user.userCode.includes(q);
@@ -257,19 +271,20 @@ app.get('/api/users/search', (req, res) => {
     }
   }
 
-  const SAMPLE_USERS = [
-    { id: 'user-carlos-1', userCode: '7492015', name: 'Carlos Silva', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150', isOnline: true },
-    { id: 'user-ana-2', userCode: '9182374', name: 'Ana Oliveira', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150', isOnline: true },
-    { id: 'user-mateus-3', userCode: '3829104', name: 'Mateus Santos', avatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=150', isOnline: false },
-    { id: 'user-fernanda-4', userCode: '5629103', name: 'Fernanda Lima', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150', isOnline: true },
-    { id: 'user-rodrigo-5', userCode: '8472910', name: 'Rodrigo Costa', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150', isOnline: true },
-  ];
-
-  for (const u of SAMPLE_USERS) {
-    if (!seen.has(u.id)) {
-      if (u.userCode.includes(q) || u.name.toLowerCase().includes(q)) {
-        seen.add(u.id);
-        results.push(u);
+  // 2. Search all real registered users map
+  for (const [userId, user] of registeredUsers.entries()) {
+    if (!seen.has(userId)) {
+      const codeMatches = user.userCode && user.userCode.includes(q);
+      const nameMatches = user.name && user.name.toLowerCase().includes(q);
+      if (codeMatches || nameMatches) {
+        seen.add(userId);
+        results.push({
+          id: user.id,
+          userCode: user.userCode,
+          name: user.name,
+          avatar: user.avatar,
+          isOnline: false
+        });
       }
     }
   }

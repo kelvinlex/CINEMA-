@@ -21,15 +21,6 @@ interface FriendsModalProps {
   onOpenFullChat: (friend: Friend) => void;
 }
 
-// Sample users database for search demo
-const SAMPLE_USERS: Omit<Friend, 'addedAt'>[] = [
-  { id: 'user-carlos-1', userCode: '7492015', name: 'Carlos Silva', avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150', isOnline: true },
-  { id: 'user-ana-2', userCode: '9182374', name: 'Ana Oliveira', avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150', isOnline: true },
-  { id: 'user-mateus-3', userCode: '3829104', name: 'Mateus Santos', avatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=150', isOnline: false },
-  { id: 'user-fernanda-4', userCode: '5629103', name: 'Fernanda Lima', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150', isOnline: true },
-  { id: 'user-rodrigo-5', userCode: '8472910', name: 'Rodrigo Costa', avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150', isOnline: true },
-];
-
 export const FriendsModal: React.FC<FriendsModalProps> = ({
   isOpen,
   onClose,
@@ -59,13 +50,6 @@ export const FriendsModal: React.FC<FriendsModalProps> = ({
     }
     const q = searchQuery.trim();
     let isCancelled = false;
-
-    const localMatches = SAMPLE_USERS.filter(
-      (u) =>
-        u.id !== currentUser.id &&
-        (u.userCode.includes(q) || u.name.toLowerCase().includes(q.toLowerCase()))
-    );
-    setSearchResults(localMatches);
 
     fetch(`/api/users/search?q=${encodeURIComponent(q)}`)
       .then((res) => (res.ok ? res.json() : []))
