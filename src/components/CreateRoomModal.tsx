@@ -125,7 +125,7 @@ export const CreateRoomModal: React.FC<CreateRoomModalProps> = ({
             <div className="relative">
               <LinkIcon className="absolute left-3 top-2.5 w-4 h-4 text-neutral-500" />
               <input
-                type="url"
+                type="text"
                 required
                 placeholder="https://www.youtube.com/watch?v=... ou link de site"
                 value={mediaUrl}

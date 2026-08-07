@@ -355,6 +355,38 @@ export default function App() {
     maxCapacity?: number;
   }) => {
     if (!currentUser) return;
+
+    let mediaType: MediaType = 'direct';
+    if (roomData.mediaUrl.includes('youtube.com') || roomData.mediaUrl.includes('youtu.be')) {
+      mediaType = 'youtube';
+    } else if (roomData.mediaUrl.includes('<iframe') || roomData.mediaUrl.includes('embed')) {
+      mediaType = 'embed';
+    }
+
+    const createdRoom: WatchRoom = {
+      id: `room-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+      title: roomData.title,
+      description: roomData.description,
+      category: roomData.category || 'Cinema',
+      mediaUrl: roomData.mediaUrl,
+      mediaType: mediaType,
+      isPlaying: false,
+      currentTime: 0,
+      isChatLocked: false,
+      mutedUserIds: [],
+      members: [currentUser],
+      hostId: currentUser.id,
+      hostName: currentUser.name,
+      createdAt: Date.now(),
+      isPrivate: !!roomData.isPrivate,
+      maxCapacity: roomData.maxCapacity || 10
+    };
+
+    // Open room instantly in frontend!
+    setCurrentRoom(createdRoom);
+    setRoomsList((prev) => [createdRoom, ...prev.filter(r => r.id !== createdRoom.id)]);
+    setActiveRoomId(createdRoom.id);
+
     try {
       const res = await fetch('/api/rooms', {
         method: 'POST',
@@ -365,12 +397,12 @@ export default function App() {
         })
       });
       if (res.ok) {
-        const newRoom = await res.json();
-        setRoomsList((prev) => [newRoom, ...prev]);
-        setActiveRoomId(newRoom.id);
+        const backendRoom = await res.json();
+        setCurrentRoom(backendRoom);
+        setActiveRoomId(backendRoom.id);
       }
     } catch (err) {
-      console.error('Error creating room:', err);
+      console.warn('Backend endpoint unavailable, room opened in frontend state:', err);
     }
   };
 
